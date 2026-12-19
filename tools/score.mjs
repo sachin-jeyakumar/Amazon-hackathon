@@ -1,5 +1,6 @@
 import fs from 'node:fs'
-const { frames, duration, log, events } = JSON.parse(
+import { arrange, wav } from '../src/song.js'
+const { frames, duration, log, events, songAt, players } = JSON.parse(
   fs.readFileSync('take.json'),
 )
 const sec = duration / 1000,
@@ -40,6 +41,12 @@ for (const [ts, n] of events) ring(ts / 1000, n, 0.235, 1.82)
 ring(sec - 2, 0, 0.1, 2)
 ring(sec - 2, 4, 0.08, 2)
 ring(sec - 2, 12, 0.08, 2)
+if (players) {
+  const song = arrange(players),
+    idx = Math.round((songAt * rate) / 1000)
+  song.forEach((x, i) => (s[idx + i] = 0.13 * s[idx + i] + x))
+  fs.writeFileSync('theme.wav', Buffer.from(await wav(song).arrayBuffer()))
+}
 fs.writeFileSync('song.f32', Buffer.from(s.buffer))
 const time = (t) => new Date(t).toISOString().slice(11, 23).replace('.', ',')
 fs.writeFileSync(

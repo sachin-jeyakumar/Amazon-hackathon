@@ -649,3 +649,256 @@ body.revealed #globe {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+#compose {
+  margin-top: 15px;
+  padding: 14px;
+  background:
+    radial-gradient(ellipse at bottom, #21546c88, transparent 80%), #051529;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+#compose .link {
+  font-size: 13px;
+}
+.board {
+  position: relative;
+  margin: 6px auto;
+  width: min(100%, 300px);
+  aspect-ratio: 7/4;
+}
+.dots,
+.path {
+  position: absolute;
+  inset: 0;
+}
+.dots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+.dots button {
+  color: #bedbef;
+  font-size: 17px;
+  text-shadow: 0 0 10px #98daff;
+}
+.dots button[aria-pressed='true'] {
+  color: transparent;
+  text-shadow: none;
+}
+.dots button:hover {
+  color: var(--gold);
+  transform: scale(1.25);
+}
+.trace {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.trace .spark {
+  transform-origin: 0 0;
+}
+.signature svg {
+  width: 95px;
+  flex: none;
+}
+.signature {
+  margin-bottom: 10px;
+}
+.night {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  margin: 16px 0 22px;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at bottom, #18516b94, #061329bc 85%);
+  border: 1px solid #99deff40;
+}
+.night button {
+  flex-direction: column;
+  color: var(--tint);
+  border-radius: 15px;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px;
+  transition: background 0.35s;
+}
+.night button:hover,
+.night .singing {
+  background: #d8f7ff12;
+}
+.night span {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 650;
+}
+.night svg {
+  max-width: 155px;
+  max-height: clamp(68px, 10svh, 100px);
+}
+.night .singing .spark {
+  animation: pulse 0.405s ease calc(0.405s * var(--i)) 1;
+}
+@keyframes pulse {
+  50% {
+    transform: scale(2.3);
+    filter: drop-shadow(0 0 9px currentColor);
+  }
+}
+.revealed .btn {
+  font-size: 15px;
+  padding: 10px 18px;
+  min-height: 48px;
+}
+.revealed #again {
+  padding: 10px 4px;
+}
+.revealed #page > .tiny,
+.story {
+  margin: 14px 0;
+}
+.revealed #page {
+  padding-top: 12px;
+}
+#game strong {
+  color: var(--gold);
+}
+@media (max-width: 780px) {
+  .night {
+    padding: 6px;
+    margin: 10px 0;
+    gap: 4px;
+  }
+  .night svg {
+    max-height: 53px;
+  }
+  .night button {
+    padding: 6px;
+  }
+  .revealed #globe {
+    width: min(34svh, 310px);
+  }
+  .revealed #stage {
+    margin-bottom: 0;
+  }
+  .revealed .btn,
+  .revealed #again {
+    padding: 8px 11px;
+    font-size: 13px;
+    min-height: 42px;
+    gap: 6px;
+  }
+  .revealed .story {
+    font-size: 14px;
+  }
+}
+@media (max-height: 790px) and (min-width: 781px) {
+  .revealed h2 {
+    font-size: 42px;
+  }
+  .night {
+    padding: 5px;
+    gap: 3px;
+  }
+  .revealed main {
+    padding: 0 0 32px;
+  }
+}
+@media (min-width: 760px) {
+  dialog:has(#compose) {
+    width: min(790px, 92vw);
+    padding: 26px 32px;
+  }
+  dialog:has(#compose) form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+  dialog:has(#compose) form > :not(#compose) {
+    grid-column: 1;
+    min-width: 0;
+  }
+  dialog:has(#compose) #compose {
+    grid-column: 2;
+    grid-row: 1/8;
+    margin: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  dialog:has(#compose) form > p.tiny {
+    grid-column: 1/-1;
+    margin: 12px 0 0;
+  }
+  dialog:has(#compose) form > #send {
+    grid-column: 1/-1;
+    margin-top: 12px;
+  }
+  dialog:has(#compose) textarea {
+    min-height: 107px;
+  }
+  dialog:has(#compose) .preview {
+    max-height: 110px;
+  }
+}
+@media (max-width: 759px) {
+  dialog:has(#compose) {
+    padding: 16px;
+  }
+  dialog:has(#compose) #send {
+    position: sticky;
+    bottom: 0;
+    margin-top: 0;
+  }
+  #compose {
+    padding: 10px;
+  }
+}
+#starlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#starlight svg {
+  position: absolute;
+  width: 17%;
+  top: 17%;
+  left: 25%;
+  opacity: 0;
+  animation: skywrite 2.4s ease both;
+}
+#starlight svg:nth-child(even) {
+  left: 58%;
+}
+#starlight polyline {
+  stroke-dasharray: 900;
+  animation: trail 1.5s ease-out;
+}
+@keyframes trail {
+  from {
+    stroke-dashoffset: 900;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes skywrite {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  68% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}

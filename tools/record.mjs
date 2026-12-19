@@ -18,12 +18,13 @@ function cap(text) {
   log.push([now(), text])
 }
 const click = (s) => p.click(s, { timeout: 10000 })
-let begin, tune
+let begin, tune, songAt, players
 p.on('response', async (r) => {
   if (r.url().endsWith('/api') && r.ok())
     try {
       const obj = await r.json()
       if (obj.tune) tune = obj.tune
+      if (obj.access === 'allow') players = obj.players
     } catch {}
 })
 try {
@@ -75,6 +76,7 @@ try {
     'Meera joins from a second client and seals her memory. I can’t read it yet.',
   )
   await friend('seal', {
+    stars: [0, 17, 11, 27],
     text: 'You always left the fairy lights on until I got back from the library. I still look for them when I come home.',
     wish: 'One more Christmas in the same city.',
   })
@@ -94,9 +96,21 @@ try {
       { delay: 23 },
     )
   await p.fill('#wish', 'One last midnight feast together.')
-  await wait(1800)
+  cap(
+    'I draw four stars. Higher stars play higher notes. This is the tune Meera will hear.',
+  )
+  for (const n of [21, 2, 18, 13]) {
+    await click('[data-star="' + n + '"]')
+    events.push([now(), [12, 7, 4, 0][Math.floor(n / 7)]])
+    await wait(730)
+  }
+  await click('#audition')
+  ;[0, 12, 4, 7].forEach((n, i) => events.push([now() + 405 * i, n]))
+  await wait(2100)
   await click('#send')
-  cap('Each friend gets a different four-note part. We have to play them all.')
+  cap(
+    'I get Meera’s constellation. She gets mine. Neither of us can finish alone.',
+  )
   await p.waitForSelector('#listen')
   await wait(1500)
   await click('#listen')
@@ -112,19 +126,17 @@ try {
   }
   cap('My part is done. The tree stays dark until Meera finishes hers.')
   await wait(3600)
-  await friend('light', { tune: other.tune })
+  await friend('light', { tune: (await friend('state')).tune })
   await p.waitForSelector('#count')
   cap('The final note starts a shared countdown.')
   await p.waitForSelector('#download')
-  events.push(...[0, 4, 7, 12, 16, 19, 24].map((n, i) => [now() + 150 * i, n]))
-  ;[tune, other.tune].forEach((seq, j) =>
-    seq.forEach((n, i) =>
-      events.push([now() + 1450 + (4 * j + i) * 265, tones[n] - (j ? 0 : 12)]),
-    ),
+  songAt = now()
+  cap(
+    'We hear both drawings become one music-box track. Each ornament lights up in turn.',
   )
-  cap('Our melodies become one song. Every ornament holds a memory.')
-  await wait(4400)
+  await wait(7400)
   await click('[data-person="1"]')
+  tune.forEach((n, i) => events.push([now() + i * 340, tones[n]]))
   cap('This is the part I came for.')
   await wait(6500)
   await click('#close')
@@ -134,9 +146,11 @@ try {
   )
   await wait(5200)
   await click('#close')
+  await click('#wav')
+  await wait(1200)
   await click('#download')
   cap(
-    'Save a postcard today. Return in the same browser next Christmas to open the wishes.',
+    'Save the song and postcard. Come back next Christmas to open the wishes.',
   )
   await wait(4500)
   cap('The Missing Piece   •   Our room was never the same without you.')
@@ -144,7 +158,14 @@ try {
   await session.send('Page.stopScreencast')
   fs.writeFileSync(
     dir + '/take.json',
-    JSON.stringify({ duration: now(), log, frames, events }),
+    JSON.stringify({
+      duration: now(),
+      log,
+      frames,
+      events,
+      songAt,
+      players: players.map((p) => ({ tune: p.tune })),
+    }),
   )
   console.log(frames.length)
   await click('#remove')

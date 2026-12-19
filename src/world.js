@@ -532,10 +532,20 @@ export function world(el, onPick) {
   requestAnimationFrame(loop)
   return {
     image: () => canvas,
+    accent(index) {
+      balls.children.forEach((s, i) =>
+        s.scale.setScalar(index === i ? 0.62 : 0.49),
+      )
+      if (index >= 0) burst = 0.48
+    },
     update(next, people = []) {
       const sig = next + people.map((p) => p.name).join()
       if (mode === sig) return
       mode = sig
+      balls.children.forEach((s) => {
+        s.material.map.dispose()
+        s.material.dispose()
+      })
       balls.clear()
       lights.visible = next !== 'dark'
       windowMat.color.set(next === 'dark' ? '#57708d' : '#ffbf54')

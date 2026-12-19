@@ -1,3 +1,4 @@
+import { pitch } from './src/constellations.js'
 import cedar from '@cedar-policy/cedar-wasm/nodejs'
 import { randomBytes, randomInt } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -35,6 +36,7 @@ export function create({ name, title, count, demo }, code) {
     count,
     demo: demo === true,
     created: now.getTime(),
+    relay: true,
     revision: 1,
     openAt: 0,
     anniversary: Date.UTC(now.getUTCFullYear() + 1, 11, 25),
@@ -94,6 +96,9 @@ export function decision(r, key, action, now = Date.now()) {
     throw Error('Policy evaluation failed')
   return answer.response.decision
 }
+function partner(r, i) {
+  return r.relay && ready(r) ? (i + 1) % r.count : i
+}
 export function change(r, key, b) {
   if (b.action === 'join') {
     check(
@@ -132,16 +137,28 @@ export function change(r, key, b) {
           /^data:audio\/(webm|mp4|ogg);base64,[a-zA-Z0-9+/]+=*$/.test(audio),
         'Choose a shorter audio clip.',
       )
+    if (b.stars !== undefined) {
+      check(
+        Array.isArray(b.stars) &&
+          b.stars.length === 4 &&
+          new Set(b.stars).size === 4 &&
+          b.stars.every((id) => Number.isInteger(id) && id >= 0 && id < 28),
+        'Select four different stars.',
+      )
+    }
     p.memory = {
       text: clean(text, 360),
       wish: wish ? clean(wish, 160) : '',
+      stars: b.stars,
       photo: photo || '',
       audio: audio || '',
     }
+    if (b.stars) p.tune = b.stars.map(pitch)
   }
   if (b.action === 'light') {
     check(
-      JSON.stringify(p.tune) === JSON.stringify(b.tune),
+      JSON.stringify(r.players[partner(r, r.players.indexOf(p))].tune) ===
+        JSON.stringify(b.tune),
       'Almost! Replay your melody and try again.',
     )
     p.lit = true
@@ -164,7 +181,8 @@ export function view(r, key, now = Date.now()) {
     count: r.count,
     revision: r.revision,
     ready: ready(r),
-    tune: r.players[me].tune,
+    partner: partner(r, me),
+    tune: r.players[partner(r, me)].tune,
     countdown: Math.max(0, r.openAt - now),
     access,
     future,
@@ -176,6 +194,7 @@ export function view(r, key, now = Date.now()) {
       ...(access === 'allow'
         ? {
             tune: p.tune,
+            stars: p.memory.stars,
             text: p.memory.text,
             photo: p.memory.photo,
             audio: p.memory.audio,

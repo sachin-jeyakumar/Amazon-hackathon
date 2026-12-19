@@ -23,8 +23,8 @@ test('a note stays sealed through countdown and wishes wait for next Christmas',
   )
   change(r, b, msg)
   assert.throws(() => change(r, b, { action: 'light', tune: [9] }))
-  for (const [i, k] of [a, b].entries())
-    change(r, k, { action: 'light', tune: r.players[i].tune })
+  for (const k of [a, b])
+    change(r, k, { action: 'light', tune: view(r, k).tune })
   assert.throws(() =>
     change(r, a, { action: 'light', tune: r.players[0].tune }),
   )
@@ -43,4 +43,30 @@ test('reject unsupported content', () => {
     { text: 'x'.repeat(361) },
   ])
     assert.throws(() => change(r, a, { action: 'seal', text: 'ok', ...extra }))
+})
+test('a constellation becomes the next player’s challenge without disclosing the ornament', () => {
+  const [r, a, b] = pair()
+  for (const stars of [
+    [0, 0, 0, 0],
+    [1, 2, 3],
+    [1, 2, 3, 28],
+    [0, 1, 2, -1],
+    [1, 2, 3, 4.5],
+  ])
+    assert.throws(() => change(r, a, { action: 'seal', stars, text: 'test' }))
+  change(r, a, { action: 'seal', stars: [21, 2, 18, 13], text: 'note A' })
+  change(r, b, { action: 'seal', stars: [0, 17, 11, 27], text: 'note B' })
+  assert.deepEqual(view(r, b).tune, [0, 3, 1, 2])
+  assert.deepEqual(view(r, a).tune, [3, 1, 2, 0])
+  assert.equal(view(r, b).players[0].stars, undefined)
+  assert.throws(() => change(r, a, { action: 'light', tune: [0, 3, 1, 2] }))
+  change(r, a, { action: 'light', tune: [3, 1, 2, 0] })
+  change(r, b, { action: 'light', tune: [0, 3, 1, 2] })
+  assert.deepEqual(view(r, b, r.openAt).players[0].stars, [21, 2, 18, 13])
+})
+test('an old room preserves its original player assignments', () => {
+  const [r, a, b] = pair()
+  delete r.relay
+  for (const k of [a, b]) change(r, k, { action: 'seal', text: 'old' })
+  assert.deepEqual(view(r, a).tune, r.players[0].tune)
 })

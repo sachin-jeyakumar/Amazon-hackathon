@@ -43,6 +43,8 @@ async function play(p) {
 try {
   const a = await page(1280, 800),
     b = await page(390, 844)
+  await a.waitForTimeout(1200)
+  await a.screenshot({ path: '/tmp/star-home.png' })
   await a.click('#create')
   await a.fill('#name', 'Sam')
   await a.click('form button')
@@ -53,6 +55,9 @@ try {
   await a.click('#seal')
   await a.fill('#text', 'still here')
   await a.fill('#wish', 'next year')
+  for (const n of [21, 9, 4, 20]) await a.click('[data-star="' + n + '"]')
+  await a.click('#audition')
+  await a.screenshot({ path: '/tmp/star-grid.png' })
   await a.setInputFiles('#image', 'public/backup.webp')
   await a.waitForSelector('.preview')
   await a.click('#record')
@@ -68,11 +73,18 @@ try {
   await b.fill('#text', '<b>escaped</b>')
   await b.click('#send')
   console.log('friend joined and sealed')
+  await b.waitForSelector('#listen')
+  assert.deepEqual(b.notes, [0, 2, 3, 1])
   await play(a)
   await b.waitForSelector('#list .chip:has-text("✦")')
   await play(b)
   for (const p of [a, b]) {
     await p.waitForSelector('#download')
+    await p.waitForTimeout(1400)
+    await p.screenshot({
+      path: '/tmp/star-' + (p === a ? 'large' : 'small') + '.png',
+      fullPage: true,
+    })
     await p.locator('[data-person="0"]').click()
     assert.equal(await p.textContent('.mem'), 'still here')
     assert.ok(await p.locator('dialog .preview').isVisible())
@@ -82,9 +94,13 @@ try {
     await p.click('#close')
   }
   console.log('both players opened ornaments')
+  const audio = a.waitForEvent('download')
+  await a.click('#wav')
+  await (await audio).saveAs('/tmp/stars.wav')
   const download = a.waitForEvent('download')
   await a.click('#download')
   assert.equal((await download).suggestedFilename(), 'our-christmas.png')
+  await (await download).saveAs('/tmp/star-card.png')
   await a.reload()
   await a.click('#remove')
   await a.click('#delete')
@@ -94,6 +110,8 @@ try {
   await a.click('#send')
   await play(a)
   await a.waitForSelector('#again')
+  await a.waitForTimeout(2300)
+  await a.screenshot({ path: '/tmp/star-solo.png' })
   await a.click('#again')
   await a.waitForSelector('#count')
   await a.waitForSelector('#again')

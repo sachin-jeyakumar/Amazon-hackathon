@@ -1,7 +1,15 @@
 import './style.css'
 import { world } from './world.js'
 import { sky } from './sky.js'
-import { music, note, wake } from './music.js'
+import {
+  drawEditor,
+  trace,
+  colors,
+  defaultStars,
+  paintScore,
+} from './constellations.js'
+import { arrange, wav, rate, lead, bar } from './song.js'
+import { music, note, wake, perform, silence } from './music.js'
 import QRCode from 'qrcode'
 import {
   createElement,
@@ -24,7 +32,7 @@ import {
   Bell,
   Snowflake,
   TreePine,
-  Heart,
+  Music2,
   Download,
   ShieldCheck,
   Trash2,
@@ -148,15 +156,15 @@ $('#sound').onclick = () => {
 $('#help').onclick = () =>
   modal(`<div class="eyebrow">How it works</div><h3>One globe, together.</h3>
 <p><b>01 &nbsp; Gather your people</b><br>Create a globe for 2–6 friends. Share the link or room code. Each friend needs a separate browser or device.</p>
-<p><b>02 &nbsp; Leave a piece</b><br>Seal a note with an optional photo, voice clip or future wish. Keep this browser to return.</p>
-<p><b>03 &nbsp; Light the tree</b><br>Echo four bells in order. When every friend finishes, open the ornaments together. Wishes unlock next Christmas.</p>
+<p><b>02 &nbsp; Leave a piece</b><br>Connect four stars to compose a tune. Add a note, photo, voice clip or future wish. Keep this browser to return.</p>
+<p><b>03 &nbsp; Light the tree</b><br>Echo a friend’s constellation on four bells. When every friend finishes, open the ornaments together. Wishes unlock next Christmas.</p>
 <button class="btn primary full" id="ok">Got it</button>`) ||
   ($('#ok').onclick = () => dialog.close())
 function home() {
   page.innerHTML = `<div class="opening">
  <div class="eyebrow">A multiplayer Christmas story</div>
  <h1>The Missing <em>Piece<img src="/star.svg" alt=""></em></h1>
- <p class="lede">Build a snow globe with your favourite people. Add a memory, light the tree together, and see what’s hidden inside.</p>
+ <p class="lede">Draw four stars. A friend plays them back. Turn your memories into a Christmas song and a snow globe you can keep.</p>
  <div class="actions"><button class="primary btn" id="create">${icon(Plus)} Create a globe</button><button class="btn" id="join">${icon(KeyRound)} Join with code</button></div>
  <button class="link under" id="demo">${icon(Play, 16)} Try a solo demo</button></div>`
   $('#hint').innerHTML = flat ? '' : icon(Rotate3d, 17) + ' Drag to rotate'
@@ -302,6 +310,51 @@ const date = () =>
     year: 'numeric',
     timeZone: 'UTC',
   })
+let timers = []
+function stopSong() {
+  timers.forEach(clearTimeout)
+  timers = []
+  silence()
+  document
+    .querySelectorAll('.singing')
+    .forEach((b) => b.classList.remove('singing'))
+  globe.accent?.(-1)
+  $('#starlight')?.remove()
+}
+function song(players, samples) {
+  stopSong()
+  perform(samples, rate)
+  const light = document.createElement('div')
+  light.id = 'starlight'
+  $('#globe').append(light)
+  const buttons = [...document.querySelectorAll('[data-person]')]
+  buttons.forEach((button, i) => {
+    timers.push(
+      setTimeout(
+        () => {
+          button.classList.add('singing')
+          globe.accent?.(i)
+          light.insertAdjacentHTML(
+            'beforeend',
+            trace(
+              players[i].stars || defaultStars(players[i].tune),
+              colors[i],
+              true,
+            ),
+          )
+        },
+        (lead + bar * i) * 1000,
+      ),
+      setTimeout(
+        () => {
+          button.classList.remove('singing')
+          globe.accent?.(-1)
+        },
+        (lead + bar * (i + 1)) * 1000 - 10,
+      ),
+    )
+  })
+}
 function render(r) {
   const open = r.access === 'allow',
     self = r.players[r.me]
@@ -380,21 +433,10 @@ function render(r) {
   let content = ''
   if (open) {
     flash()
-    ;[0, 4, 7, 12, 16, 19, 24].forEach((n, i) => note(n, 2, 0.08, i * 0.15))
-    // Weave each person's four notes into one music-box phrase.
-    r.players.forEach((p, j) =>
-      p.tune?.forEach((n, i) =>
-        note(
-          [0, 4, 7, 12][n] + (j % 2 ? 0 : -12),
-          1.1,
-          0.072,
-          1.45 + (4 * j + i) * 0.265,
-        ),
-      ),
-    )
-    content = `<p>Every light is someone who made this year yours. Open an ornament to read their memory.</p>
-  <div id="list">${r.players.map((p, i) => `<button class="btn" data-person="${i}">${icon(Gift)} ${escape(p.name)}</button>`).join('')}</div>
-  <div class="actions under"><button id="download" class="primary btn">${icon(Download)} Save postcard</button><button id="again" class="btn">${icon(RefreshCw)} Replay</button></div>
+    content = `<p class="story">Every constellation holds a memory. Choose a friend to hear their four notes again.</p>
+  <div class="night" style="--cols:${r.count <= 3 ? r.count : r.count === 4 ? 2 : 3}">
+  ${r.players.map((p, i) => `<button data-person="${i}" style="--tint:${colors[i]}" aria-label="Open memory from ${escape(p.name)}">${trace(p.stars || defaultStars(p.tune), colors[i], true)}<span>${escape(p.name)}</span></button>`).join('')}</div>
+  <div class="actions"><button id="download" class="primary btn">${icon(Download)} Postcard</button><button id="wav" class="btn">${icon(Music2)} Save song</button><button id="again" class="link">${icon(RefreshCw, 16)} Replay</button></div>
   <p class="tiny">Bookmark this link in this browser to return. ${r.players.some((p) => p.hasWish) ? 'Wishes ' + (r.future === 'allow' ? 'are open.' : 'open on ' + date() + ' UTC.') : ''}</p>`
   } else {
     const roster = `<div id="list">${r.players.map((p, i) => `<span class="chip">${p.lit ? '✦' : p.sealed ? icon(Check, 15) : '○'} ${escape(p.name)}${i === r.me && !r.demo ? ' (you)' : ''}</span>`).join('')}${Array.from({ length: r.count - r.players.length }, () => '<span class="chip tiny">+ Waiting</span>').join('')}</div>`
@@ -412,9 +454,19 @@ function render(r) {
     document
       .querySelectorAll('[data-person]')
       .forEach((b) => (b.onclick = () => memory(+b.dataset.person)))
+    const samples = arrange(r.players)
+    song(r.players, samples)
+    $('#wav').onclick = () => {
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(wav(samples))
+      a.download = 'our-christmas-song.wav'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+    }
     $('#download').onclick = (e) => run(e.currentTarget, postcard)
     $('#again').onclick = () => {
       wake()
+      stopSong()
       document.body.className = ''
       globe.update('dark')
       rendered = ''
@@ -448,9 +500,27 @@ function seal() {
  <div class="row attach"><button type="button" class="chip" id="photo">${icon(Camera, 17)} Photo</button><button type="button" class="chip" id="record">${icon(Mic, 17)} Voice · 10s</button></div>
  <input hidden style="display:none" id="image" type="file" accept="image/*"><input hidden style="display:none" id="clip" type="file" accept="audio/webm,audio/mp4,audio/ogg">
  <div id="attachments"></div>
+ <div id="compose"><div class="spread"><strong>Draw your melody</strong><button type="button" class="link reset">Reset</button></div>
+ <div class="tiny">Pick four stars in order. Higher stars play higher notes.</div>
+ <div class="board"><div class="path"></div><div class="dots"></div></div>
+ <div class="spread tiny"><span class="status" aria-live="polite"></span><button type="button" class="link" id="audition">${icon(Play, 14)} Hear it</button></div></div>
  <label for="wish">A wish for next Christmas (optional)</label><input id="wish" maxlength="160" placeholder="Open on ${date()}">
  <p class="tiny">Everyone in this room can open your memory after the challenge. Wishes unlock separately. Only share media you have permission to use.</p>
  <button class="primary btn full" id="send">${icon(LockKeyhole)} Seal my memory</button></form>`)
+  const stars = drawEditor($('#compose'), defaultStars(room.tune), (n) => {
+    wake()
+    note(n)
+  })
+  $('#audition').onclick = () => {
+    try {
+      wake()
+      stars().forEach((s, i) =>
+        note([12, 7, 4, 0][Math.floor(s / 7)], 1, 0.085, i * 0.405),
+      )
+    } catch (e) {
+      error(e)
+    }
+  }
   const preview = () => {
     $('#attachments').innerHTML =
       (activePhoto
@@ -577,6 +647,7 @@ function seal() {
       const result = await api('seal', {
         text: $('#text').value,
         wish: $('#wish').value.trim(),
+        stars: stars(),
         photo: activePhoto,
         audio: activeAudio,
       })
@@ -592,7 +663,7 @@ function game() {
     tones = [0, 4, 7, 12],
     id = gameId
   const el = $('#game')
-  el.innerHTML = `<p id="instruction">Watch four lights, then tap the same bells in order. Each friend has a melody.</p><div class="bells">${keys.map((k, i) => `<button aria-label="${names[i]}" style="--c:${['#b93742', '#2565a0', '#117567', '#b57721'][i]}" disabled>${icon(k, 26)}</button>`).join('')}</div><div class="spread"><button id="listen" class="link">${icon(Play, 16)} Play my melody</button><span class="tiny" id="notes">0 / 4</span></div>`
+  el.innerHTML = `<p id="instruction">${room.partner === room.me ? 'Echo your melody.' : '<strong>' + escape(room.players[room.partner].name) + '</strong> drew these four notes for you.'} Watch the lights and repeat them in order.</p><div class="bells">${keys.map((k, i) => `<button aria-label="${names[i]}" style="--c:${['#b93742', '#2565a0', '#117567', '#b57721'][i]}" disabled>${icon(k, 26)}</button>`).join('')}</div><div class="spread"><button id="listen" class="link">${icon(Play, 16)} Play the melody</button><span class="tiny" id="notes">0 / 4</span></div>`
   const pads = [...el.querySelectorAll('.bells button')],
     listen = $('#listen'),
     msg = $('#instruction')
@@ -642,7 +713,9 @@ function memory(i) {
   const r = room
   if (!r || r.access !== 'allow') return
   const p = r.players[i]
-  note([0, 4, 7, 12, 16, 19][i])
+  stopSong()
+  wake()
+  p.tune.forEach((n, j) => note([0, 4, 7, 12][n], 1.3, 0.065, j * 0.34))
   modal(`<div class="eyebrow">Memory ${i + 1} of ${r.count}</div><h3>${escape(p.name)}</h3>${p.photo ? '<img alt="Shared memory" class="preview" src="' + p.photo + '">' : ''}<p class="mem">${escape(p.text)}</p>${p.audio ? '<audio controls src="' + p.audio + '"></audio>' : ''}
  ${p.hasWish ? '<p class="tiny">' + (p.wish ? 'Wish · ' + escape(p.wish) : icon(LockKeyhole, 14) + ' Wish sealed until ' + date()) + '</p>' : ''}<button class="link" id="next">Next memory ${icon(ArrowRight, 16)}</button>`)
   $('#next').onclick = () => memory((i + 1) % r.count)
@@ -650,20 +723,40 @@ function memory(i) {
 async function postcard() {
   const board = document.createElement('canvas')
   board.width = 1080
-  board.height = 1380
+  board.height = 1500
   const c = board.getContext('2d')
-  c.fillStyle = '#0b223b'
-  c.fillRect(0, 0, 1080, 1380)
-  c.drawImage(globe.image(), 50, 110, 980, 980)
+  const glow = c.createRadialGradient(580, 455, 10, 580, 525, 990)
+  glow.addColorStop(0, '#22657a')
+  glow.addColorStop(0.7, '#0a223d')
+  glow.addColorStop(1, '#060f22')
+  c.fillStyle = glow
+  c.fillRect(0, 0, 1080, 1500)
+  c.strokeStyle = '#ffdb9477'
+  c.lineWidth = 2
+  c.strokeRect(32, 32, 1016, 1436)
+  for (let i = 0; i < 280; i++) {
+    c.fillStyle = i % 5 === 0 ? '#ffdd99' : '#ffffff88'
+    c.beginPath()
+    c.arc(
+      45 + ((i * 477.73) % 980),
+      46 + ((i * i * 51.19) % 1040),
+      (i % 3) + 0.4,
+      0,
+      Math.PI * 2,
+    )
+    c.fill()
+  }
+  c.drawImage(globe.image(), 90, 122, 900, 900)
   c.textAlign = 'center'
   c.fillStyle = '#ffdc97'
-  c.font = 'bold 28px sans-serif'
-  c.fillText('✦    THE MISSING PIECE    ✦', 540, 102)
-  c.font = 'italic 60px Georgia'
-  c.fillText(room.title, 540, 1170, 980)
-  c.font = '32px Georgia'
-  c.fillStyle = 'white'
-  c.fillText(room.players.map((p) => p.name).join('  ·  '), 540, 1250, 950)
+  c.font = 'bold 26px sans-serif'
+  c.fillText('✦    THE MISSING PIECE    ✦', 540, 108)
+  c.font = 'italic 62px Georgia'
+  c.fillText(room.title, 540, 1120, 920)
+  paintScore(c, room.players, 1195, 1080)
+  c.font = 'italic 28px Georgia'
+  c.fillStyle = '#f9ecd8'
+  c.fillText('A little piece of each of us, under one sky.', 540, 1415)
   const a = document.createElement('a')
   a.href = board.toDataURL()
   a.download = 'our-christmas.png'

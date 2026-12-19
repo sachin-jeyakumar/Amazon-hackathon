@@ -35,6 +35,7 @@ export function music() {
   ]
   let i = 0
   const tick = () => {
+    if (performanceTrack) return
     if (i % 8 === 0) note(melody[i] - 12, 3, 0.038)
     note(melody[i], 2, 0.034)
     i = (i + 1) % melody.length
@@ -42,4 +43,25 @@ export function music() {
   tick()
   timer = setInterval(tick, 440)
   return true
+}
+let performanceTrack
+export function silence() {
+  if (performanceTrack) {
+    performanceTrack.stop()
+    performanceTrack = null
+  }
+}
+export function perform(samples, rate) {
+  silence()
+  if (!ctx || ctx.state === 'suspended') return
+  const sound = ctx.createBuffer(1, samples.length, rate)
+  sound.copyToChannel(samples, 0)
+  const source = ctx.createBufferSource()
+  source.buffer = sound
+  source.connect(ctx.destination)
+  performanceTrack = source
+  source.onended = () => {
+    if (performanceTrack === source) performanceTrack = null
+  }
+  source.start()
 }
