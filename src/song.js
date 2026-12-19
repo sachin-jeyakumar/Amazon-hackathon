@@ -3,7 +3,12 @@ import { tones } from './constellations.js'
 export const lead = 1.1,
   bar = 1.62,
   rate = 44100
-export function arrange(players) {
+export function timing(arrangement = 'box') {
+  return arrangement === 'bells' ? { lead: 0.84, bar: 1.18 } : { lead, bar }
+}
+export function arrange(players, arrangement = 'box') {
+  const lively = arrangement === 'bells'
+  const { lead, bar } = timing(arrangement)
   const length = lead + players.length * bar + 3
   const out = new Float32Array(Math.ceil(length * rate))
   function bell(at, n, gain, seconds) {
@@ -16,10 +21,15 @@ export function arrange(players) {
         gain *
         Math.min(1, i / 400) *
         Math.exp((-7 * i) / span) *
-        (Math.sin(x) + 0.23 * Math.sin(2.003 * x) + 0.075 * Math.sin(3 * x))
+        (Math.sin(x) +
+          0.23 * Math.sin(2.003 * x) +
+          0.075 * Math.sin(3 * x) +
+          (lively ? 0.16 * Math.sin(4.21 * x) * Math.exp((-20 * i) / span) : 0))
     }
   }
-  ;[0, 4, 7, 12, 16, 19].forEach((n, i) => bell(i * 0.124, n, 0.148, 1.85))
+  ;[0, 4, 7, 12, 16, 19].forEach((n, i) =>
+    bell(i * (lively ? 0.09 : 0.124), n, 0.148, lively ? 1.3 : 1.85),
+  )
   players.forEach(({ tune }, j) => {
     const offset = lead + j * bar
     const bass = [-24, -27, -29, -24][j % 4]
@@ -27,7 +37,13 @@ export function arrange(players) {
     bell(offset + bar * 0.5, bass + 7, 0.098, 1.8)
     tune.forEach((n, i) => {
       const at = offset + (i * bar) / 4
-      bell(at, tones[n], 0.26, 1.65)
+      bell(at, tones[n], 0.26, lively ? 1.17 : 1.65)
+      if (lively) {
+        // A soft bass pulse under every beat and a bright offbeat chime.
+        if (i % 2 === 1) bell(at, bass + 12, 0.09, 0.45)
+        bell(at + bar / 8, tones[n] + 12, 0.074, 0.55)
+        return
+      }
       bell(at + 0.19, tones[n] + 12, 0.034, 0.85)
     })
   })

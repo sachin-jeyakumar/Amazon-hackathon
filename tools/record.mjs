@@ -182,9 +182,13 @@ try {
   )
   await wait(5200)
   await click('#close')
+  const songFile = p.waitForEvent('download')
   await click('#wav')
+  await (await songFile).saveAs(dir + '/download.wav')
   await wait(1200)
+  const cardFile = p.waitForEvent('download')
   await click('#download')
+  await (await cardFile).saveAs(dir + '/postcard.png')
   cap(
     'Save the song and postcard. Come back next Christmas to open the wishes.',
   )

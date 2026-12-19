@@ -742,7 +742,8 @@ body.revealed #globe {
   max-height: clamp(68px, 10svh, 100px);
 }
 .night .singing .spark {
-  animation: pulse 0.405s ease calc(0.405s * var(--i)) 1;
+  animation: pulse var(--note-time, 0.405s) ease
+    calc(var(--note-time, 0.405s) * var(--i)) 1;
 }
 @keyframes pulse {
   50% {
@@ -972,5 +973,51 @@ body.revealed #globe {
   }
   .keepsakes .link {
     font-size: 12px;
+  }
+}
+#arrangement {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: #122b45;
+  border-radius: 24px;
+  color: var(--gold);
+  font-size: 14px;
+  cursor: pointer;
+}
+#calendar {
+  font-size: 13px;
+  gap: 4px;
+  vertical-align: middle;
+}
+#safe-card {
+  display: block;
+  max-height: 46svh;
+  max-width: 100%;
+  margin: 14px auto;
+  height: auto;
+  width: auto;
+  border-radius: 10px;
+}
+.revealed .theatre,
+.revealed .keepsakes {
+  row-gap: 9px;
+}
+@media (max-width: 1050px) {
+  .revealed .theatre {
+    gap: 8px;
+  }
+  .revealed #arrangement {
+    font-size: 13px;
+  }
+}
+@media (max-width: 780px) {
+  .revealed .keepsakes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+  }
+  .revealed .keepsakes .link {
+    min-height: 36px;
   }
 }

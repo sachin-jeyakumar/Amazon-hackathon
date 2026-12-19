@@ -9,7 +9,8 @@ import {
   defaultStars,
   paintScore,
 } from './constellations.js'
-import { arrange, wav, rate, lead, bar } from './song.js'
+import { arrange, wav, rate, timing } from './song.js'
+import { drawInitials, reminder } from './keepsakes.js'
 import { music, note, wake, perform, silence } from './music.js'
 import QRCode from 'qrcode'
 import {
@@ -26,6 +27,7 @@ import {
   LockKeyhole,
   Check,
   Clapperboard,
+  CalendarPlus,
   Mic,
   Camera,
   Copy,
@@ -320,7 +322,8 @@ const date = () =>
     year: 'numeric',
     timeZone: 'UTC',
   })
-let timers = []
+let timers = [],
+  arrangement = 'box'
 function stopSong() {
   timers.forEach(clearTimeout)
   timers = []
@@ -332,6 +335,8 @@ function stopSong() {
   $('#starlight')?.remove()
 }
 function song(players, samples) {
+  const { lead, bar } = timing(arrangement)
+  page.style.setProperty('--note-time', bar / 4 + 's')
   stopSong()
   perform(samples, rate)
   const light = document.createElement('div')
@@ -446,9 +451,9 @@ function render(r) {
     content = `<p class="story">Every constellation holds a memory. Choose a friend to hear their four notes again.</p>
   <div class="night" style="--cols:${r.count <= 3 ? r.count : r.count === 4 ? 2 : 3}">
   ${r.players.map((p, i) => `<button data-person="${i}" style="--tint:${colors[i]}" aria-label="Open memory from ${escape(p.name)}">${trace(p.stars || defaultStars(p.tune), colors[i], true)}<span>${escape(p.name)}</span></button>`).join('')}</div>
-  <div class="actions theatre"><button id="cinema" class="primary btn">${icon(Clapperboard)} Memory cinema</button><button class="btn" id="perform">${icon(Play, 16)} Play song</button></div>
-  <div class="actions keepsakes"><button id="download" class="link">${icon(Download)} Postcard</button><button id="wav" class="link">${icon(Music2)} Save song</button><button id="again" class="link">${icon(RefreshCw, 16)} Replay</button></div>
-  <p class="tiny">Bookmark this link in this browser to return. ${r.players.some((p) => p.hasWish) ? 'Wishes ' + (r.future === 'allow' ? 'are open.' : 'open on ' + date() + ' UTC.') : ''}</p>`
+  <div class="actions theatre"><button id="cinema" class="primary btn">${icon(Clapperboard)} Memory cinema</button><button class="btn" id="perform">${icon(Play, 16)} Play song</button><select aria-label="Song arrangement" id="arrangement"><option value="box">Music box</option><option value="bells">Bright bells</option></select></div>
+  <div class="actions keepsakes"><button id="download" class="link">${icon(Download)} Postcard</button><button id="safe-preview" class="link">${icon(ShieldCheck, 16)} Initials only</button><button id="wav" class="link">${icon(Music2)} Save song</button><button id="again" class="link">${icon(RefreshCw, 16)} Replay</button></div>
+  <p class="tiny">Bookmark this globe. Keep the original browser data and server available. ${r.players.some((p) => p.hasWish) ? 'Wishes ' + (r.future === 'allow' ? 'are open.' : 'open on ' + date() + ' UTC.') : ''} ${r.future !== 'allow' ? '<button class="link" id="calendar">' + icon(CalendarPlus, 15) + ' Calendar reminder</button>' : ''}</p>`
   } else {
     const roster = `<div id="list">${r.players.map((p, i) => `<span class="chip">${p.lit ? '✦' : p.sealed ? icon(Check, 15) : '○'} ${escape(p.name)}${i === r.me && !r.demo ? ' (you)' : ''}</span>`).join('')}${Array.from({ length: r.count - r.players.length }, () => '<span class="chip tiny">+ Waiting</span>').join('')}</div>`
     content = `<div class="panel"><div class="spread"><strong>${r.ready ? lit + ' / ' + r.count + ' melodies' : sealed + ' / ' + r.count + ' memories'}</strong>${!r.demo && r.players.length < r.count ? '<button id="invite" class="link">' + icon(Share2, 16) + ' Invite</button>' : ''}</div>${roster}
@@ -479,7 +484,41 @@ function render(r) {
     document
       .querySelectorAll('[data-person]')
       .forEach((b) => (b.onclick = () => memory(+b.dataset.person)))
-    const samples = arrange(r.players)
+    const picker = $('#arrangement')
+    picker.value = arrangement
+    let samples = arrange(r.players, arrangement)
+    picker.onchange = () => {
+      arrangement = picker.value
+      wake()
+      samples = arrange(r.players, arrangement)
+      song(r.players, samples)
+    }
+    $('#safe-preview').onclick = () => {
+      modal(
+        '<h3>Initials only</h3><p class="tiny">Only initials and star drawings appear in this card. Photos, names, messages and the room code stay out.</p><canvas id="safe-card" aria-label="Initials and star drawings"></canvas><button class="btn primary full" id="save-safe">Save initials card</button>',
+      )
+      const canvas = $('#safe-card')
+      drawInitials(canvas, r.players)
+      $('#save-safe').onclick = () => {
+        const a = document.createElement('a')
+        a.href = canvas.toDataURL()
+        a.download = 'christmas-stars.png'
+        a.click()
+      }
+    }
+    if ($('#calendar'))
+      $('#calendar').onclick = () => {
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(
+          new Blob([reminder(r.anniversary)], {
+            type: 'text/calendar;charset=utf-8',
+          }),
+        )
+        a.download = 'christmas-reminder.ics'
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+        toast('Import the calendar file and keep your globe bookmarked.')
+      }
     song(r.players, samples)
     $('#perform').onclick = () => {
       wake()
