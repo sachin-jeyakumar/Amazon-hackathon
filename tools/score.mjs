@@ -1,14 +1,21 @@
 import fs from 'node:fs'
 import { arrange, wav } from '../src/song.js'
-const { frames, duration, log, events, songAt, players } = JSON.parse(
-  fs.readFileSync('take.json'),
-)
+const { frames, duration, log, events, songAt, players, second, scenes } =
+  JSON.parse(fs.readFileSync('take.json'))
 const sec = duration / 1000,
   rate = 44100
-let k = 0
+let k = 0,
+  j = 0
 for (let i = 0; i < sec * 24; i++) {
   while (k < frames.length - 1 && frames[k + 1][0] <= (i * 1000) / 24) k++
-  fs.linkSync(frames[k][1], 'f' + i + '.jpg')
+  const time = (i * 1000) / 24
+  while (second && j < second.length - 1 && second[j + 1][0] <= time) j++
+  const remote =
+    scenes &&
+    ((time >= scenes[0] && time < scenes[1]) ||
+      (time >= scenes[2] && time < scenes[3]))
+  fs.linkSync(remote ? second[j][1] : frames[k][1], 'f' + i + '.jpg')
+  if (second) fs.linkSync(second[j][1], 'g' + i + '.jpg')
 }
 const s = new Float32Array(Math.ceil(rate * sec))
 function ring(t, n, v, decay) {

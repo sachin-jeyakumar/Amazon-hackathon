@@ -16,4 +16,4 @@ Two isolated browser profiles joined one room, contributed memories and complete
 
 ## Tools and attribution
 
-OpenAI Codex (ChatGPT) assisted with ideation, implementation, original procedural graphics, music, testing, writing and video production. Three.js renders the scene. Web Audio plays the melodies. The demonstration uses fictional memories and a second automated client. Library and font credits are in CREDITS.md.
+OpenAI Codex (ChatGPT) assisted with ideation, implementation, original procedural graphics, music, testing, writing and video production. Three.js renders the scene. Web Audio plays the melodies. The demonstration uses fictional memories and two automated Chrome sessions on a local server. The inset repeats Sachin’s actual drawing during Meera’s turn. The split screen shows both players’ views of the same countdown. Library and font credits are in CREDITS.md.

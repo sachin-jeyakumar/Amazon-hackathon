@@ -82,8 +82,14 @@ docker run --rm -p 127.0.0.1:4173:4173 -v globe-data:/app/data missing-piece
 
 ## Recording a new demo
 
-With Chrome installed and the server running, run `node tools/record.mjs`. This exercises the app with fictional memories and saves a temporary directory of JPEG frames and timing data. Run `node /absolute/path/to/tools/score.mjs` from that directory once to produce timed frames, the generated music and SRT captions. The final encoding requires FFmpeg with libass.
+Use Google Chrome and FFmpeg with libass and drawtext. With the server running, record fictional participants in two separate local browser profiles. From the project directory run the following, then replace the example path with the temporary directory printed by the recorder.
 
 ```sh
-ffmpeg -framerate 24 -i f%d.jpg -f f32le -ar 44100 -ac 1 -i song.f32 -vf "pad=1280:824:0:0:color=0x050d1c,subtitles=sub.srt:force_style='Fontname=Arial,Fontsize=9,PrimaryColour=&H00DBF4FF,MarginV=13,Outline=0,Shadow=0,Bold=1'" -c:v libx264 -crf 18 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart -shortest demo.mp4
+project="$PWD"
+node tools/record.mjs
+cd /tmp/globe-video-EXAMPLE
+node "$project/tools/score.mjs"
+node "$project/tools/encode.mjs"
 ```
+
+Run the scoring step once per take. Check relay.mp4 for timing, labels, captions, source drawing and the shared countdown before replacing the published cut. Keep private rooms out of the recording. The [judging review](docs/JUDGES.md) contains the submission checklist.
