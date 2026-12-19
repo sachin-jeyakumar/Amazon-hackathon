@@ -70,3 +70,22 @@ test('an old room preserves its original player assignments', () => {
   for (const k of [a, b]) change(r, k, { action: 'seal', text: 'old' })
   assert.deepEqual(view(r, a).tune, r.players[0].tune)
 })
+test('only the host can remove vacant seats and a new join invalidates stale confirmation', () => {
+  const r = create({ title: 'Party', name: 'Host', count: 4 }, 'EMPTY22')
+  const host = r.players[0].key
+  const close = { action: 'closeSeats', joined: 2 }
+  assert.throws(() => change(r, host, { ...close, joined: 1 }))
+  const friend = change(r, null, { action: 'join', name: 'A' })
+  assert.throws(() => change(r, friend, close))
+  const other = change(r, null, { action: 'join', name: 'B' })
+  assert.throws(() => change(r, host, close))
+  for (const k of [host, friend, other])
+    change(r, k, { action: 'seal', text: 'secret' })
+  assert.equal(view(r, host).ready, false)
+  change(r, host, { ...close, joined: 3 })
+  assert.equal(view(r, host).ready, true)
+  assert.equal(view(r, host).access, 'deny')
+  assert.equal(view(r, other).partner, 0)
+  assert.throws(() => change(r, host, { ...close, joined: 3 }))
+  assert.throws(() => change(r, null, { action: 'join', name: 'late' }))
+})

@@ -8,7 +8,9 @@
     "start": "node server.js",
     "dev": "npm run build && npm start",
     "check": "node test/browser.js",
-    "lan": "npm run build && HOST=0.0.0.0 node server.js"
+    "lan": "npm run build && HOST=0.0.0.0 node server.js",
+    "check:group": "node test/group-browser.js",
+    "check:cinema": "node test/cinema.js"
   },
   "type": "module",
   "private": true,

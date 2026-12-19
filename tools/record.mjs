@@ -113,12 +113,13 @@ try {
   )
   await p.waitForSelector('#listen')
   await wait(1500)
+  await click('#guide')
   await click('#listen')
   const tones = [0, 4, 7, 12]
-  tune.forEach((n, i) => events.push([now() + i * 650, tones[n]]))
+  tune.forEach((n, i) => events.push([now() + i * 1100, tones[n]]))
   await p.waitForSelector('.bells button:enabled')
   await wait(450)
-  cap('Watch the lights, then play the pattern back.')
+  cap('Guided mode shows the notes. Play them with taps or keys 1 to 4.')
   for (const n of tune) {
     await p.locator('.bells button').nth(n).click()
     events.push([now(), tones[n]])
@@ -135,11 +136,13 @@ try {
     'We hear both drawings become one music-box track. Each ornament lights up in turn.',
   )
   await wait(7400)
-  await click('[data-person="1"]')
-  tune.forEach((n, i) => events.push([now() + i * 340, tones[n]]))
+  await click('#cinema')
+  cap('Memory cinema brings our little stories together, one at a time.')
+  await wait(5600)
+  await click('[data-cinema="next"]')
   cap('This is the part I came for.')
-  await wait(6500)
-  await click('#close')
+  await wait(6800)
+  await click('[data-cinema="close"]')
   await click('#access')
   cap(
     'Cedar now allows our memories. Our wishes stay sealed until 25 December next year.',

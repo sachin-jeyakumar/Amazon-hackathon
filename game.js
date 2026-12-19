@@ -78,6 +78,7 @@ export function decision(r, key, action, now = Date.now()) {
   const context = {
     member: i >= 0,
     host: i === 0,
+    vacancies: r.players.length >= 2 && r.players.length < r.count,
     ready: ready(r),
     lit: !!p?.lit,
     sealed: !!p?.memory,
@@ -115,12 +116,20 @@ export function change(r, key, b) {
     return p.key
   }
   check(
-    ['delete', 'seal', 'light'].includes(b.action) &&
+    ['delete', 'seal', 'light', 'closeSeats'].includes(b.action) &&
       decision(r, key, b.action) === 'allow',
     'That action is locked.',
     403,
   )
   const p = r.players.find((x) => x.key === key)
+  if (b.action === 'closeSeats') {
+    check(
+      b.joined === r.players.length,
+      'Someone joined. Review the room and try again.',
+      409,
+    )
+    r.count = r.players.length
+  }
   if (b.action === 'seal') {
     let { text, wish, photo, audio } = b
     if (photo)

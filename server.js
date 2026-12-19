@@ -50,7 +50,7 @@ function api(b, key) {
       if (
         b.rev === r.revision &&
         r.players.some((p) => p.key === key) &&
-        (!r.openAt || (b.open && Date.now() < r.anniversary))
+        (!r.openAt || (b.open && (b.future || Date.now() < r.anniversary)))
       )
         return { same: true }
     } else key = change(r, key, b)

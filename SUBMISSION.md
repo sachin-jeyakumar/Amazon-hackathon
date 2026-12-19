@@ -4,7 +4,7 @@
 
 Four friends once shared a hostel room. Now they live in different cities. They can send each other photos, but they miss having a little Christmas ritual of their own.
 
-The Missing Piece gives two to six friends a shared 3D snow globe. Each friend contributes a memory and connects four stars. A high star rings a high bell. A low star answers with a deeper note. The game passes the melody to another friend, who has to play it back without seeing the drawing or the message. The last correct note starts a countdown across the room. The village lights up, the melodies combine, and the ornaments open into personal memories. Friends can download their shared song and an illustrated postcard with everyone’s constellations. Future wishes stay sealed until the following Christmas.
+The Missing Piece gives two to six friends a shared 3D snow globe. Each friend contributes a memory and connects four stars. A high star rings a high bell. A low star answers with a deeper note. The game passes the melody to another friend, who has to play it back without seeing the drawing or the message. The last correct note starts a countdown across the room. The village lights up, the melodies combine, and the ornaments open into personal memories. A guided mode makes the pattern visible and slows it down. After the reveal, Memory cinema lets friends revisit their notes, photographs and voice clips together. They can download their shared song and an illustrated postcard with everyone’s constellations. Future wishes stay sealed until the following Christmas.
 
 ## Where AWS fits
 
@@ -12,7 +12,7 @@ The surprise depends on nobody opening a memory early. The Node.js server uses A
 
 ## What we tested
 
-Two isolated browser profiles joined one room, contributed memories and completed separate melodies. Automated checks covered the exact four notes exchanged, a photo, a synthetic audio recording, the countdown, WAV and postcard downloads, a reload and host deletion. Separate policy tests exercised early access, outsiders and the future unlock date. A solo mode with simulated friends lets one person try the full experience.
+Two isolated browser profiles joined one room, contributed memories and completed separate melodies. Automated checks covered the exact four notes exchanged, a photo, a synthetic audio recording, the countdown, WAV and postcard downloads, a reload and host deletion. A six-person test used five automated clients and a 320-pixel-wide browser with WebGL disabled. We also tested closing unused invitations, guided keyboard play and cinema controls. Separate policy tests exercised early access, outsiders and the future unlock date. A solo mode with simulated friends lets one person try the full experience.
 
 ## Tools and attribution
 

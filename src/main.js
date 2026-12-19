@@ -1,3 +1,4 @@
+import { openCinema } from './cinema.js'
 import './style.css'
 import { world } from './world.js'
 import { sky } from './sky.js'
@@ -24,7 +25,7 @@ import {
   Share2,
   LockKeyhole,
   Check,
-  Gift,
+  Clapperboard,
   Mic,
   Camera,
   Copy,
@@ -93,6 +94,7 @@ function modal(html) {
   pop.querySelector('input')?.focus()
 }
 dialog.addEventListener('close', () => {
+  pop.querySelector('audio')?.pause()
   if (recorder?.state === 'recording') recorder.stop()
   document.body.append($('#toast'))
 })
@@ -145,12 +147,13 @@ $('#brand').onclick = () => {
   location.href = location.pathname
 }
 $('#sound').innerHTML = icon(VolumeX)
+$('#sound').title = 'Background music'
 $('#sound').onclick = () => {
   const on = music()
   $('#sound').innerHTML = icon(on ? Volume2 : VolumeX)
   $('#sound').setAttribute(
     'aria-label',
-    on ? 'Turn off music' : 'Turn on music',
+    on ? 'Turn off background music' : 'Turn on background music',
   )
 }
 $('#help').onclick = () =>
@@ -254,10 +257,14 @@ function start(r) {
   let busy = false,
     disconnected = false
   poll = setInterval(async () => {
-    if (busy || room.access === 'allow' || room.replay) return
+    if (busy || room.replay) return
     busy = true
     try {
-      const x = await api('state', { rev: room.revision })
+      const x = await api('state', {
+        rev: room.revision,
+        open: room.access === 'allow',
+        future: room.future === 'allow',
+      })
       if (
         !room.replay &&
         !x.same &&
@@ -270,6 +277,9 @@ function start(r) {
     } catch (e) {
       if (e.status === 404) {
         clearInterval(poll)
+        localStorage.removeItem(storage(code))
+        if (localStorage.getItem('last-globe') === code)
+          localStorage.removeItem('last-globe')
         location.href = location.pathname
         return
       }
@@ -436,11 +446,13 @@ function render(r) {
     content = `<p class="story">Every constellation holds a memory. Choose a friend to hear their four notes again.</p>
   <div class="night" style="--cols:${r.count <= 3 ? r.count : r.count === 4 ? 2 : 3}">
   ${r.players.map((p, i) => `<button data-person="${i}" style="--tint:${colors[i]}" aria-label="Open memory from ${escape(p.name)}">${trace(p.stars || defaultStars(p.tune), colors[i], true)}<span>${escape(p.name)}</span></button>`).join('')}</div>
-  <div class="actions"><button id="download" class="primary btn">${icon(Download)} Postcard</button><button id="wav" class="btn">${icon(Music2)} Save song</button><button id="again" class="link">${icon(RefreshCw, 16)} Replay</button></div>
+  <div class="actions theatre"><button id="cinema" class="primary btn">${icon(Clapperboard)} Memory cinema</button><button class="btn" id="perform">${icon(Play, 16)} Play song</button></div>
+  <div class="actions keepsakes"><button id="download" class="link">${icon(Download)} Postcard</button><button id="wav" class="link">${icon(Music2)} Save song</button><button id="again" class="link">${icon(RefreshCw, 16)} Replay</button></div>
   <p class="tiny">Bookmark this link in this browser to return. ${r.players.some((p) => p.hasWish) ? 'Wishes ' + (r.future === 'allow' ? 'are open.' : 'open on ' + date() + ' UTC.') : ''}</p>`
   } else {
     const roster = `<div id="list">${r.players.map((p, i) => `<span class="chip">${p.lit ? '✦' : p.sealed ? icon(Check, 15) : '○'} ${escape(p.name)}${i === r.me && !r.demo ? ' (you)' : ''}</span>`).join('')}${Array.from({ length: r.count - r.players.length }, () => '<span class="chip tiny">+ Waiting</span>').join('')}</div>`
     content = `<div class="panel"><div class="spread"><strong>${r.ready ? lit + ' / ' + r.count + ' melodies' : sealed + ' / ' + r.count + ' memories'}</strong>${!r.demo && r.players.length < r.count ? '<button id="invite" class="link">' + icon(Share2, 16) + ' Invite</button>' : ''}</div>${roster}
+  ${r.me === 0 && r.players.length >= 2 && r.players.length < r.count ? '<button class="link" id="finishInvites">Close empty seats</button>' : ''}
   ${!self.sealed ? `<p>${prompts[r.me]}</p><button class="primary btn" id="seal">${icon(Mail)} Leave your piece</button>` : !r.ready ? '<p>Your piece is sealed. The bells will appear once everyone has left a memory.</p>' : self.lit ? '<p>Your melody is complete. Waiting for the others to light the tree…</p>' : '<div id="game"></div>'}</div>`
   }
   page.innerHTML =
@@ -448,6 +460,19 @@ function render(r) {
     content +
     `<div class="spread"><button class="tiny" id="access">${icon(ShieldCheck, 16)} AWS Cedar · ${open ? 'Memories open' : 'Memories sealed'}</button>${r.me === 0 ? '<button class="tiny" id="remove" aria-label="Delete globe">' + icon(Trash2, 16) + '</button>' : ''}</div>`
   if ($('#invite')) $('#invite').onclick = invite
+  if ($('#finishInvites'))
+    $('#finishInvites').onclick = () => {
+      const joined = r.players.length
+      modal(
+        `<h3>Keep the ${joined} of you?</h3><p>Everyone who joined stays in the globe. This permanently closes the ${r.count - joined} unused seat(s). Once each person seals a memory, the melody challenge begins.</p><button class="btn primary full" id="confirmSeats">Continue with ${joined} people</button>`,
+      )
+      $('#confirmSeats').onclick = (e) =>
+        run(e.currentTarget, async () => {
+          const result = await api('closeSeats', { joined })
+          dialog.close()
+          render(result)
+        })
+    }
   if ($('#seal')) $('#seal').onclick = seal
   if ($('#game')) game()
   if (open) {
@@ -456,6 +481,15 @@ function render(r) {
       .forEach((b) => (b.onclick = () => memory(+b.dataset.person)))
     const samples = arrange(r.players)
     song(r.players, samples)
+    $('#perform').onclick = () => {
+      wake()
+      song(r.players, samples)
+    }
+    $('#cinema').onclick = () => {
+      stopSong()
+      wake()
+      openCinema(r.players, r.title)
+    }
     $('#wav').onclick = () => {
       const a = document.createElement('a')
       a.href = URL.createObjectURL(wav(samples))
@@ -663,19 +697,33 @@ function game() {
     tones = [0, 4, 7, 12],
     id = gameId
   const el = $('#game')
-  el.innerHTML = `<p id="instruction">${room.partner === room.me ? 'Echo your melody.' : '<strong>' + escape(room.players[room.partner].name) + '</strong> drew these four notes for you.'} Watch the lights and repeat them in order.</p><div class="bells">${keys.map((k, i) => `<button aria-label="${names[i]}" style="--c:${['#b93742', '#2565a0', '#117567', '#b57721'][i]}" disabled>${icon(k, 26)}</button>`).join('')}</div><div class="spread"><button id="listen" class="link">${icon(Play, 16)} Play the melody</button><span class="tiny" id="notes">0 / 4</span></div>`
+  el.innerHTML = `<p id="instruction" aria-live="polite">${room.partner === room.me ? 'Echo your melody.' : '<strong>' + escape(room.players[room.partner].name) + '</strong> drew these four notes for you.'} Watch the lights and repeat them in order.</p><div class="bells">${keys.map((k, i) => `<button aria-label="${names[i]}" style="--c:${['#b93742', '#2565a0', '#117567', '#b57721'][i]}" disabled>${icon(k, 26)}<span>${i + 1} · ${names[i]}</span></button>`).join('')}</div><div class="spread"><button id="listen" class="link">${icon(Play, 16)} Play the melody</button><span class="tiny" id="notes">0 / 4</span></div>
+  <div class="assist"><button id="guide" aria-pressed="false">Guided mode</button><output id="beats" aria-live="polite"></output></div>`
   const pads = [...el.querySelectorAll('.bells button')],
     listen = $('#listen'),
     msg = $('#instruction')
-  let entry = []
+  let entry = [],
+    guided = false
+  const guide = $('#guide'),
+    beats = $('#beats')
+  guide.onclick = () => {
+    guided = !guided
+    guide.setAttribute('aria-pressed', String(guided))
+    guide.textContent = guided ? '✓ Guided mode' : 'Guided mode'
+    beats.textContent = guided ? 'Slower playback with hints' : ''
+  }
   function hit(i) {
     note(tones[i])
+    pads[i].classList.remove('active')
+    void pads[i].offsetWidth
     pads[i].classList.add('active')
     setTimeout(() => pads[i].classList.remove('active'), 350)
   }
   listen.onclick = async () => {
     wake()
     entry = []
+    guide.disabled = true
+    beats.textContent = ''
     listen.disabled = true
     pads.forEach((p) => (p.disabled = true))
     msg.textContent = 'Watch the lights…'
@@ -683,10 +731,14 @@ function game() {
     for (const n of tune) {
       if (id !== gameId) return
       hit(n)
-      await new Promise((r) => setTimeout(r, 650))
+      if (guided)
+        beats.textContent +=
+          (beats.textContent ? ' · ' : '') + (n + 1) + ' ' + names[n]
+      await new Promise((r) => setTimeout(r, guided ? 1100 : 650))
     }
     if (id !== gameId) return
-    msg.textContent = 'Your turn! Repeat the four lights.'
+    guide.disabled = false
+    msg.textContent = 'Your turn! Tap the lights or press keys 1–4.'
     pads.forEach((p) => (p.disabled = false))
     listen.disabled = false
     listen.textContent = '↻ Play again'
@@ -703,12 +755,36 @@ function game() {
         try {
           render(await api('light', { tune: entry }))
         } catch (e) {
-          msg.textContent = e.message
+          const miss = entry.findIndex((n, i) => n !== tune[i])
+          msg.textContent =
+            miss >= 0
+              ? 'Try again from the start. Note ' +
+                (miss + 1) +
+                ' was ' +
+                names[tune[miss]] +
+                '.'
+              : e.message
           listen.disabled = false
         }
       }),
   )
 }
+document.addEventListener('keydown', (e) => {
+  if (
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.repeat ||
+    document.querySelector('dialog[open]') ||
+    !/^[1-4]$/.test(e.key)
+  )
+    return
+  const target = document.querySelectorAll('.bells button')[Number(e.key) - 1]
+  if (target && !target.disabled) {
+    e.preventDefault()
+    target.click()
+  }
+})
 function memory(i) {
   const r = room
   if (!r || r.access !== 'allow') return

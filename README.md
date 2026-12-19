@@ -4,9 +4,9 @@ A Christmas snow globe for two to six friends. Each friend connects four stars, 
 
 ![The Missing Piece home screen](docs/globe.png)
 
-[Watch the 69-second demo](The%20Missing%20Piece%20-%20Demo.mp4) · [Listen to the two constellations](docs/Room%20404.wav)
+[Watch the project demo](The%20Missing%20Piece%20-%20Demo.mp4) · [Listen to the two constellations](docs/Room%20404.wav)
 
-![Two stellar signatures on the final globe](docs/constellation.jpg)
+![Two friends’ constellations after the reveal](docs/reveal.png)
 
 ## Run locally
 
@@ -20,6 +20,18 @@ npm run dev
 Open [the local app](http://127.0.0.1:4173) in Chrome or Safari. Choose **Try a solo demo** for a four-person story with three explicitly simulated friends. Select **Leave your piece**, edit the example, then tap four stars in order or use the suggested shape. Choose **Hear it** to preview. Seal the piece, then play back the four lights you receive from Meera. The sound button controls background music. The challenge plays its own chimes and works with visual cues alone.
 
 For real multiplayer, use two separate browser profiles, such as a normal window and a private window. Create a two-person globe in one, copy the invite into the other, then join with another name. Two tabs sharing local storage represent **the same seat**. For a lasting seat, use a regular browser profile and keep its site data.
+
+### If someone needs a hand
+
+- After at least two players join a room, the host can choose **Close empty seats**. This preserves every joined seat and closes the remaining invitations permanently. Review the count before confirming. If another person joins in the meantime, the server rejects the outdated confirmation.
+- Enable **Guided mode** before playing the melody for slower playback with numbered notes. Use the four buttons or keyboard keys 1–4. After a mistake, replay to try again.
+- Once the globe opens, choose **Play song** to hear the group performance again without a countdown, including after a reload. **Replay** restarts the countdown and reveal.
+
+### Memory cinema
+
+Open **Memory cinema** after the reveal for a full-screen tour. Each chapter shows the sender’s constellation and note with their optional photo and voice clip. Use the arrow keys or the on-screen controls. Playing a voice clip pauses the show. When reduced motion is enabled, the show waits for you to press play. Sealed future wishes stay off the slides.
+
+![A fictional memory from Room 404](docs/memory-cinema.png)
 
 ### Phones on the same Wi-Fi
 
@@ -49,9 +61,11 @@ The postcard saves a PNG with the group names, constellations and globe, includi
 npm test
 # With the app running on port 4173 and Google Chrome installed
 npm run check
+npm run check:group
+npm run check:cinema
 ```
 
-The first command checks permissions, invalid entries, early disclosure and the next-Christmas boundary. The second creates a real room across independent desktop and phone-sized Chrome contexts, records an artificial tone through MediaRecorder, attaches a picture, completes both melodies and checks memory access, download, reload and deletion. No microphone or personal photo is used in the test.
+The first command checks permissions, invalid entries, early disclosure and the next-Christmas boundary. The second creates a real room across independent desktop and phone-sized Chrome contexts, records an artificial tone through MediaRecorder, attaches a picture, completes both melodies and checks memory access, download, reload and deletion. No microphone or personal photo is used in the test. The group suite combines five API clients and a touch-sized browser with WebGL disabled. The cinema suite verifies empty-seat closure, guided keyboard input, the full-screen tour, reload and deletion. Run these against a local instance with fictional rooms only.
 
 ## Credits
 

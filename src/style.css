@@ -902,3 +902,75 @@ body.revealed #globe {
     opacity: 0;
   }
 }
+.keepsakes {
+  margin-top: 16px;
+  gap: 20px;
+}
+.keepsakes .link {
+  font-size: 14px;
+  gap: 6px;
+}
+.revealed #again {
+  padding: 0;
+}
+.assist {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.assist button {
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.assist button[aria-pressed='true'] {
+  background: #194649;
+  color: #adffea;
+}
+.assist output {
+  font-size: 13px;
+  color: var(--gold);
+  line-height: 1.5;
+}
+.bells button {
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  min-width: 0;
+  padding: 14px 0;
+}
+#finishInvites {
+  margin: 0 0 14px;
+  display: flex;
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  .keepsakes {
+    gap: 14px;
+  }
+  .keepsakes .link {
+    font-size: 13px;
+  }
+  .keepsakes svg {
+    width: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .bells button {
+    font-size: 10px;
+  }
+  .theatre .btn {
+    font-size: 12px;
+    padding: 9px;
+    gap: 4px;
+  }
+  .keepsakes {
+    gap: 11px;
+  }
+  .keepsakes .link {
+    font-size: 12px;
+  }
+}

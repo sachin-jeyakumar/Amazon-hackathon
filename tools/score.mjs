@@ -30,10 +30,7 @@ const tune = [
 for (let i = 0; i * 0.48 < sec - 2; i++) {
   const t = i * 0.48,
     n = tune[i % 32],
-    v =
-      t > events[0][0] / 1000 - 1 && t < events.at(-1)[0] / 1000 + 1
-        ? 0.022
-        : 0.091
+    v = t > events[0][0] / 1000 - 1 && t < songAt / 1000 + 7 ? 0.022 : 0.091
   ring(t, n, v, 2.5)
   if (i % 8 === 0) ring(t, n - 12, v * 1.48, 4)
 }
