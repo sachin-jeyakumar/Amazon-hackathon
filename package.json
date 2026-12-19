@@ -1,0 +1,31 @@
+{
+  "name": "the-missing-piece",
+  "version": "1.0.0",
+  "description": "A shared snow globe full of Christmas memories",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "vite build",
+    "start": "node server.js",
+    "dev": "npm run build && npm start",
+    "check": "node test/browser.js",
+    "lan": "npm run build && HOST=0.0.0.0 node server.js"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@cedar-policy/cedar-wasm": "^4.16.0",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "lucide": "^1.94.0",
+    "qrcode": "^1.5.4",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.6.2",
+    "vite": "^8.4.4"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#07172b" />
+    <title>The Missing Piece · A Christmas snow globe</title>
+    <link rel="icon" href="/star.svg" />
+  </head>
+  <body>
+    <canvas id="sky"></canvas>
+    <header>
+      <button id="brand" aria-label="Home">
+        <img src="/star.svg" alt="" />The Missing Piece
+      </button>
+      <nav>
+        <button id="help">How it works</button
+        ><button class="circle" id="sound" aria-label="Turn on music"></button>
+      </nav>
+    </header>
+    <main>
+      <div id="stage">
+        <div id="globe"></div>
+        <div id="hint"></div>
+      </div>
+      <div id="page"></div>
+    </main>
+    <dialog><div id="pop"></div></dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
