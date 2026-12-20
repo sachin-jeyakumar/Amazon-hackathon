@@ -1,0 +1,83 @@
+1
+00:00:00,002 --> 00:00:04,703
+Last Christmas, we shared a hostel room. This year, we live in different cities.
+
+2
+00:00:04,704 --> 00:00:06,989
+The Missing Piece lets two to six friends build one Christmas snow globe.
+
+3
+00:00:06,990 --> 00:00:10,423
+An invitation link or QR code brings everyone into the same room.
+
+4
+00:00:10,424 --> 00:00:13,793
+Meera joins in a separate browser. Both players in this demo are automated.
+
+5
+00:00:13,794 --> 00:00:17,767
+Meera seals a memory and a constellation. Even the host can’t read her note yet.
+
+6
+00:00:17,768 --> 00:00:22,483
+AWS Cedar runs on our Node server. It denies access before the reveal.
+
+7
+00:00:22,484 --> 00:00:24,619
+I can leave a note, a photo or a voice clip, plus a wish for next Christmas.
+
+8
+00:00:24,620 --> 00:00:27,676
+I draw four stars. Listen for my four notes on Meera’s screen.
+
+9
+00:00:27,677 --> 00:00:29,844
+Low, high, second, third. My four stars become keys 1, 4, 2, 3.
+
+10
+00:00:29,845 --> 00:00:36,680
+I get Meera’s constellation. She gets mine. Neither of us can finish alone.
+
+11
+00:00:36,681 --> 00:00:38,750
+Guided mode shows the notes. Play them with taps or keys 1 to 4.
+
+12
+00:00:38,751 --> 00:00:42,351
+My part is done. The tree stays dark until Meera finishes hers.
+
+13
+00:00:42,352 --> 00:00:47,221
+Meera’s screen. Here are my four notes again, in the same order.
+
+14
+00:00:47,222 --> 00:00:51,100
+Bell, star, snow, tree. Watch both devices as Meera completes the pattern.
+
+15
+00:00:51,101 --> 00:00:54,893
+The final note starts a shared countdown.
+
+16
+00:00:54,894 --> 00:01:02,237
+We hear both drawings become one music-box track. Each ornament lights up in turn.
+
+17
+00:01:02,238 --> 00:01:07,878
+Memory cinema brings our little stories together, one at a time.
+
+18
+00:01:07,879 --> 00:01:14,743
+This is the part I came for.
+
+19
+00:01:14,744 --> 00:01:21,380
+Cedar now allows our memories. Our wishes stay sealed until 25 December next year.
+
+20
+00:01:21,381 --> 00:01:25,882
+Save the song and postcard. Come back next Christmas to open the wishes.
+
+21
+00:01:25,883 --> 00:01:29,784
+The Missing Piece   •   Our room was never the same without you.

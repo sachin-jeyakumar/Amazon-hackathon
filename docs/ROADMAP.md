@@ -13,7 +13,11 @@ Use these scenarios in order after each build. Keep an item open until both play
 | A friend opens the globe again | Reload the same URL in the original browser profile. One deliberate tap plays the shared song. Close a playing voice note and verify the audio stops. |
 | Everyone sees the reveal | Show each friend's stars and ornament in time with their part. Opening a memory keeps the text readable until dismissed. Voice playback requires a tap. Confirm that next year's wish stays absent from the response and downloads. |
 
-## Next experiments
+## Next experiment
+
+Can a returning player find an earlier globe after joining another? Test a compact list of previous globes on the same browser. Keep simulated rooms and seat tokens out of the list. The current home screen remembers the most recent real globe, so bookmark earlier rooms.
+
+## Shipped keepsakes to regression test
 
 1. **An encore from the same stars.** Let the group choose a slow music box or a lively bell arrangement. Keep every pitch in order. The WAV download must sound like the chosen preview. A listener should be able to recognise their four notes in either version.
 2. **A postcard safe to pass around.** Offer a preview with initials and constellations only. Inspect the exported image for faces, personal text and room codes before sharing it. Keep the original globe private.

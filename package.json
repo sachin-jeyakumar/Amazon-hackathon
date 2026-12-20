@@ -11,6 +11,7 @@
     "lan": "npm run build && HOST=0.0.0.0 node server.js",
     "check:group": "node test/group-browser.js",
     "check:cinema": "node test/cinema.js",
+    "check:demo": "node tools/check-demo.mjs",
     "package:aws": "bash cloud/package.sh",
     "deploy:aws": "bash cloud/deploy.sh",
     "test:aws": "node --test cloud/handler.test.js"

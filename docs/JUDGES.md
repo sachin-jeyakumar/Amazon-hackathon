@@ -1,24 +1,21 @@
 # The Missing Piece · Submission review
 
-## Review of the previous cut
+## Where to look in the 89.79-second demo
 
-Show **one drawing travelling between two people**. In the 77-second cut, the audience sees Sachin’s screen while a second automated client plays Meera. The most original interaction happens off camera. The [judging brief](https://www.wemakedevs.org/aws/winter) evaluates seasonal impact, AWS use, usability, execution and the submitted recording. A second visible browser would help establish all five.
+The [current recording](../The%20Missing%20Piece%20-%20Demo.mp4) uses two automated Chrome sessions on a local server. The friends and memories are fictional. The [timed English captions](room404.en.srt) match this cut.
 
-## Changes made after review
-
-The updated demo uses two independent Chrome sessions. It labels the fictional players as automated, shows the second player joining, repeats the first player's actual drawing in an inset during the second player's challenge and pairs both screens for the countdown. The local Cedar check is visible before and after the reveal. Treat the timing below as a proposal for editing, not a list of required features.
-
-## Suggested 90-second cut
-
-| Time | What the audience sees and hears |
+| Time | Evidence |
 | --- | --- |
-| 0–7 s | Play four notes over two matching screens. “Last Christmas we shared a hostel room. This year we’re making a song from two cities.” Label the staged local demonstration. |
-| 7–18 s | Show Meera joining Sachin’s globe. One seals a memory. Show the actual Cedar result denying access to both memories and future wishes. |
-| 18–37 s | Sachin taps four stars. As Meera plays the incoming melody, keep his drawing beside her four lights. Let the notes ring without narration. |
-| 37–51 s | Show the reciprocal challenge. Finish one part first. The tree remains dark until the second player’s final tap starts the shared countdown. |
-| 51–68 s | Hold both views as the village lights up. Let the entire song play. Open the fairy-lights message and leave it readable. |
-| 68–80 s | Reopen Cedar. Show that memories are now allowed while wishes remain denied. Explain that the server withholds fields before sending a response. |
-| 80–90 s | Show the actual exported postcard, then end with the four notes from the saved song. |
+| 00:00 | Two former roommates want a Christmas ritual across cities. Meera joins the globe and seals her memory. |
+| 00:20 | The server checks Cedar. Both the memory and the future wish are denied. |
+| 00:25 | Sachin draws four stars. The heights become keys 1, 4, 2, 3. |
+| 00:42 | Meera plays Sachin’s notes. The inset repeats his drawing so viewers can follow the exchange. |
+| 00:51 | Both browsers count down and the melodies become one song. |
+| 01:02 | Memory cinema reveals both friends’ messages. |
+| 01:18 | Cedar allows memories. The wish remains locked until next Christmas. |
+| 01:22 | The exported song plays over the postcard and the eight highlighted notes. |
+
+![Server decisions at 20 and 78 seconds](cedar-decisions.jpg)
 
 For the existing Room 404 script, Sachin’s stars 21, 2, 18, 13 produce **Bell → Star → Snow → Tree** on Meera’s screen. Her stars 0, 17, 11, 27 produce **Star → Snow → Tree → Bell** on his. Use separate browser profiles and label automation honestly. Describe local hosting accurately.
 

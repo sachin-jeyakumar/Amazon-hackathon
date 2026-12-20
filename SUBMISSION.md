@@ -2,13 +2,15 @@
 
 **Draw four stars. A friend plays them back. Together you make a Christmas song.**
 
-Four friends once shared a hostel room. Now they live in different cities. They can send each other photos, but they miss having a little Christmas ritual of their own.
+Two friends once shared a hostel room. Now they live in different cities. They can send each other photos, but they miss having a little Christmas ritual of their own.
 
 The Missing Piece gives two to six friends a shared 3D snow globe. Each friend contributes a memory and connects four stars. A high star rings a high bell. A low star answers with a deeper note. The game passes the melody to another friend, who has to play it back without seeing the drawing or the message. The last correct note starts a countdown across the room. The village lights up, the melodies combine, and the ornaments open into personal memories. A guided mode makes the pattern visible and slows it down. After the reveal, Memory cinema lets friends revisit their notes, photographs and voice clips together. They can download their shared song and an illustrated postcard with everyone’s constellations. Future wishes stay sealed until the following Christmas.
 
+[Public source code](https://github.com/sachin-jeyakumar/Amazon-hackathon)
+
 ## Where AWS fits
 
-The surprise depends on nobody opening a memory early. The Node.js server uses AWS open-source Cedar through its WebAssembly package to evaluate each player's access. It checks membership, completion and server time before returning content. During the reveal, the memory decision changes from DENY to ALLOW while the wish decision remains DENY. The demo shows both checks. The recorded build uses SQLite locally. The repository also includes a deployment package for API Gateway, Lambda and private S3 storage with conditional writes.
+The surprise depends on nobody opening a memory early. The Node.js server uses AWS open-source Cedar through its WebAssembly package to evaluate each player's access. It checks membership, completion and server time before returning content. During the reveal, the memory decision changes from DENY to ALLOW while the wish decision remains DENY. The demo shows both checks at 00:20 and 01:18. The recorded build uses SQLite locally. The repository also includes a deployment package for API Gateway, Lambda and private S3 storage with conditional writes.
 
 ## What we tested
 

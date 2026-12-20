@@ -4,7 +4,7 @@ A Christmas snow globe for two to six friends. Each friend connects four stars, 
 
 ![The Missing Piece home screen](docs/globe.png)
 
-[Watch the project demo](The%20Missing%20Piece%20-%20Demo.mp4) · [Listen to the two constellations](docs/Room%20404.wav)
+[Watch the project demo](The%20Missing%20Piece%20-%20Demo.mp4) · [English captions](docs/room404.en.srt) · [Demo highlights](docs/JUDGES.md) · [Listen to the two constellations](docs/Room%20404.wav)
 
 ![Two friends’ constellations after the reveal](docs/reveal.png)
 
@@ -51,7 +51,7 @@ Use the printed LAN address, then create a new globe and scan the QR on a second
 
 ### Keep the world
 
-The postcard saves a PNG with the group names, constellations and globe, including any visible photo ornaments. **Save song** exports the group’s music-box performance as a mono WAV file. Voices stay in the individual memories. Ask friends before sharing. To revisit, bookmark the room URL and keep the original browser profile, server origin and SQLite data. Wishes unlock at 00:00 UTC on 25 December of the following calendar year. Reload the room at that time. There is no email scheduler. The host can permanently delete the entire globe using the trash icon. A closed server is unavailable until restarted.
+The postcard saves a PNG with the group names, constellations and globe, including any visible photo ornaments. **Save song** exports the selected arrangement as a mono WAV file. Voices stay in the individual memories. Ask friends before sharing. To revisit, bookmark the room URL and keep the original browser profile, server origin and SQLite data. Wishes unlock at 00:00 UTC on 25 December of the following calendar year. Reload the room at that time. There is no email scheduler. The host can permanently delete the entire globe using the trash icon. A closed server is unavailable until restarted.
 
 ## How it works
 
@@ -99,3 +99,5 @@ node "$project/tools/encode.mjs"
 ```
 
 Run the scoring step once per take. Check relay.mp4 for timing, labels, captions, source drawing and the shared countdown before replacing the published cut. Keep private rooms out of the recording. The [judging review](docs/JUDGES.md) contains the submission checklist.
+
+With FFmpeg and ffprobe installed, run `npm run check:demo` to check duration, audio level and stream presence. Inspect `.build/demo-cedar.jpg` manually. At 20 seconds both checks should show DENY. At 78 seconds memories should show ALLOW and wishes DENY. For a new cut, update the sample times in tools/check-demo.mjs, the image in docs, the timed captions from sub.srt and the demo highlights.
