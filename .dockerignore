@@ -5,3 +5,6 @@ node_modules
 .env*
 *.mp4
 docs
+
+.build
+cloud/node_modules

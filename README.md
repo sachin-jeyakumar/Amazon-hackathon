@@ -8,6 +8,12 @@ A Christmas snow globe for two to six friends. Each friend connects four stars, 
 
 ![Two friends’ constellations after the reveal](docs/reveal.png)
 
+## Play with friends
+
+After the reveal, switch between **Music box** and **Bright bells**. Save song exports the version you hear. The regular postcard includes names and visible photos. **Initials only** creates a separate card with each player’s initial and constellation. The calendar download contains a generic Christmas reminder, without a room link or private message.
+
+For players on different networks, use the [AWS deployment package and instructions](cloud/README.md). The cloud build uses API Gateway, Lambda, S3 and Cedar. The local build stores rooms in SQLite. These two stores are independent.
+
 ## Run locally
 
 Use Node.js 24 and npm. From this directory, run the following commands.
@@ -53,7 +59,7 @@ The postcard saves a PNG with the group names, constellations and globe, includi
 - The browser scales photos to at most 800 pixels and stores a JPEG. It records up to ten seconds of audio using MediaRecorder. Each star’s row selects a bell pitch. Once everyone seals a memory, the server gives each participant the next person’s four pitches in seating order, wrapping around to the host. The full drawing and message stay sealed. Older rooms keep the original self-play rule. An original synthesis routine in src/song.js renders the group melody, harmonics, bass and coda to one audio buffer used for both playback and export.
 - A Node HTTP server receives JSON over a same-origin endpoint. A single Node process handles synchronous state changes and persists each room in SQLite. Clients poll every 950 ms while waiting. The last correct answer sets a shared opening time. Device reveals may differ by a polling interval and network latency.
 - **AWS Cedar** runs as WebAssembly inside the server. [The policy](rules.cedar) controls sealing, playing, reading, opening future wishes and host deletion. [The server logic](game.js) derives membership and time from server data, evaluates the policy and omits protected fields before serializing a response. Press **AWS Cedar** below the roster to inspect the two live read decisions. No cloud credentials or paid API calls are needed. The [Winter Hacks brief](https://www.wemakedevs.org/aws/winter) explicitly lists Cedar as an eligible AWS open-source project.
-- This build uses local storage on the host, not a hosted AWS database. Anyone with the invite can fill a vacant seat. Seat tokens are stored in browser local storage and server data. Cedar controls access through the app, but it does not encrypt the database. The server operator can read stored content. Use only consented, non-sensitive memories. There is no recovery for a lost seat. For public internet hosting, add TLS, quotas, stronger identity and recovery, backups and retention controls. Do not expose the development server directly to the internet.
+- The local build stores rooms on the host. Anyone with the invite can fill a vacant seat. Seat tokens are stored in browser local storage and server data. Cedar controls access through the app, but it does not encrypt the database. The server operator can read stored content. Use only consented, non-sensitive memories. There is no recovery for a lost seat. For public internet hosting, add TLS, quotas, stronger identity and recovery, backups and retention controls. Do not expose the development server directly to the internet.
 
 ## Verify
 

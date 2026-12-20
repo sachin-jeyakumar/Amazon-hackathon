@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
@@ -97,6 +98,26 @@ try {
   const audio = a.waitForEvent('download')
   await a.click('#wav')
   await (await audio).saveAs('/tmp/stars.wav')
+  await a.selectOption('#arrangement', 'bells')
+  const bells = a.waitForEvent('download')
+  await a.click('#wav')
+  assert.ok(
+    (await readFile(await (await bells).path())).length <
+      (await readFile('/tmp/stars.wav')).length,
+  )
+  await a.click('#safe-preview')
+  const safe = a.waitForEvent('download')
+  await a.click('#save-safe')
+  assert.equal((await safe).suggestedFilename(), 'christmas-stars.png')
+  await (await safe).saveAs('/tmp/initials-test.png')
+  await a.click('#close')
+  const calendar = a.waitForEvent('download')
+  await a.click('#calendar')
+  assert.doesNotMatch(
+    await readFile(await (await calendar).path(), 'utf8'),
+    /still here|Sam|Ada|next year|Bearer/,
+  )
+  console.log('Alternate music, initials preview and reminder export passed.')
   const download = a.waitForEvent('download')
   await a.click('#download')
   assert.equal((await download).suggestedFilename(), 'our-christmas.png')

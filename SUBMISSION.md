@@ -8,7 +8,7 @@ The Missing Piece gives two to six friends a shared 3D snow globe. Each friend c
 
 ## Where AWS fits
 
-The surprise depends on nobody opening a memory early. The Node.js server uses AWS open-source Cedar through its WebAssembly package to evaluate each player's access. It checks membership, completion and server time before returning content. During the reveal, the memory decision changes from DENY to ALLOW while the wish decision remains DENY. The demo shows both checks. This version runs locally with SQLite and does not require an AWS cloud account.
+The surprise depends on nobody opening a memory early. The Node.js server uses AWS open-source Cedar through its WebAssembly package to evaluate each player's access. It checks membership, completion and server time before returning content. During the reveal, the memory decision changes from DENY to ALLOW while the wish decision remains DENY. The demo shows both checks. The recorded build uses SQLite locally. The repository also includes a deployment package for API Gateway, Lambda and private S3 storage with conditional writes.
 
 ## What we tested
 
@@ -16,4 +16,4 @@ Two isolated browser profiles joined one room, contributed memories and complete
 
 ## Tools and attribution
 
-OpenAI Codex (ChatGPT) assisted with ideation, implementation, original procedural graphics, music, testing, writing and video production. Three.js renders the scene. Web Audio plays the melodies. The demonstration uses fictional memories and two automated Chrome sessions on a local server. The inset repeats Sachin’s actual drawing during Meera’s turn. The split screen shows both players’ views of the same countdown. Library and font credits are in CREDITS.md.
+OpenAI Codex (ChatGPT) assisted with ideation, implementation, original procedural graphics, music, testing, writing and video production. Three.js renders the scene. Web Audio plays the melodies. The demonstration uses fictional memories and two automated Chrome sessions on a local server. The inset repeats Sachin’s actual drawing during Meera’s turn. The split screen shows both players’ views of the same countdown. The finale uses the postcard and WAV exported by the app. Library and font credits are in CREDITS.md.
